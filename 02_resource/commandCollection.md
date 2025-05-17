@@ -16,3 +16,7 @@ Befehl | Beschreibung
 pytest								                        |   Startet Tests
 pytest -v							                        |   Detailiertere Ausgabe der Tests (noch detailierter mit -vv)
 pytest --cov > coverage.txt; Remove-Item -Path .coverage	|   (Powershell) Bewertet die Test Coverage und speichert Ergebnis in coverage.txt und löschen der Meta-Daten
+
+## Docker
+docker build -t stockfish .                                 |   Build the Docker Image
+docker run -it stockfish                                    |   Run the Docker Image
