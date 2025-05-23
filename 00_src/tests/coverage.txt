@@ -14,8 +14,8 @@ _______________ coverage: platform win32, python 3.10.0-final-0 _______________
 Name                            Stmts   Miss  Cover
 ---------------------------------------------------
 chess_bot\stockfish_client.py      54      9    83%
-environment\chess_cli.py           56      1    98%
+environment\chess_cli.py           68      1    99%
 main.py                             4      4     0%
 ---------------------------------------------------
-TOTAL                             114     14    88%
-============================= 12 passed in 23.92s =============================
+TOTAL                             126     14    89%
+======================= 12 passed in 101.18s (0:01:41) ========================
