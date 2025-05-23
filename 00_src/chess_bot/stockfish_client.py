@@ -39,6 +39,7 @@ class StockfishClient():
         self.socket.sendall((content.strip() + "\n").encode("utf-8"))
 
         output = b""
+        decoded = ""
         end_time = time.time() + timeout
 
         while time.time() < end_time:
