@@ -1,0 +1,71 @@
+import docker
+import time
+from docker.client import DockerClient
+from docker.models.containers import Container
+from docker.transport.npipesocket import NpipeSocket
+
+class StockfishClient():
+    client: DockerClient
+    container: Container
+    socket: NpipeSocket
+
+    def __init__(self, image="stockfish", container_name=None):
+        self.client = docker.from_env()
+        self.container: Container = self.client.containers.run(
+            image,
+            stdin_open=True,
+            tty=True,
+            detach=True,
+            name=container_name or None,  # Avoid name conflicts if not set
+        )
+
+        self.socket = self.container.attach_socket(params={"stdin": 1, "stdout": 1, "stream": 1})
+        self.socket.setblocking(0)  # Use non-blocking mode for better responsiveness
+
+    def is_ready(self) -> bool:
+        return "readyok" in self._send("isready", end_marker="readyok")
+    
+    def eval_best_move(self, moves:list, depth: int = 15):
+        position_command = f"position startpos moves {' '.join(moves)}"
+        self._send(content=position_command ,end_marker=moves[-1])
+        tokens = self._send(content = "go depth {depth}".format(depth=depth), end_marker="ponder").split()
+        try:
+            bestmove_index = tokens.index("bestmove")
+            return tokens[bestmove_index + 1]
+        except (ValueError, IndexError):
+            return None
+    
+    def _send(self, content: str, bufsize: int = 4096, timeout: float = 2.0, end_marker:str = None) -> str:
+        self.socket.sendall((content.strip() + "\n").encode("utf-8"))
+
+        output = b""
+        end_time = time.time() + timeout
+
+        while time.time() < end_time:
+            try:
+                chunk = self.socket.recv(bufsize)
+                if not chunk:
+                    break
+                output += chunk
+                decoded = output.decode("utf-8", errors="replace")
+
+                if end_marker and end_marker in decoded:
+                    break
+            except BlockingIOError:
+                continue  # Wait for more data
+
+        return decoded    
+
+    def __del__(self):
+        if hasattr(self, 'socket'):
+            try:
+                self.socket.close()
+            except Exception:
+                pass
+
+        if hasattr(self, 'container'):
+            try:
+                self.container.stop()
+                self.container.remove()
+            except Exception:
+                pass
