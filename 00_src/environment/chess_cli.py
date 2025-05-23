@@ -13,7 +13,7 @@ class ChessCLI:
     board:chess.Board
 
     def __init__(self) -> None:
-        self.bot = StockfishClient()
+        self.bot = StockfishClient(file_path_nnue="nnue/main.nnue")
         self.board = chess.Board()
         init(autoreset=True)
 
