@@ -2,16 +2,19 @@
 platform win32 -- Python 3.10.0, pytest-8.3.5, pluggy-1.5.0
 rootdir: C:\Users\roger\Documents\Projekte\eva-deep-reinforcement-learning\00_src
 plugins: cov-6.1.1
-collected 2 items
+collected 9 items
 
-tests\chess_bot\test_stockfish_client.py ..                              [100%]
+tests\chess_bot\test_stockfish_client.py ..                              [ 22%]
+tests\environment\test_chess_cli.py .......                              [100%]
 
 =============================== tests coverage ================================
 _______________ coverage: platform win32, python 3.10.0-final-0 _______________
 
 Name                            Stmts   Miss  Cover
 ---------------------------------------------------
-chess_bot\stockfish_client.py      51      9    82%
+chess_bot\stockfish_client.py      53      9    83%
+environment\chess_cli.py           56      1    98%
+main.py                             4      4     0%
 ---------------------------------------------------
-TOTAL                              51      9    82%
-============================= 2 passed in 23.26s ==============================
+TOTAL                             113     14    88%
+============================= 9 passed in 23.60s ==============================
