@@ -1,0 +1,19 @@
+experiment-name: L1-768-uho-n5000-no-wld-skip
+
+training-dataset: /dev/shm/uho-n5000.binpack
+wld-fen-skipping: False
+
+start-from-engine-test-net: False
+engine-test-branch: linrock/Stockfish/L1-768
+nnue-pytorch-branch: linrock/nnue-pytorch/misc-fixes-L1-768
+
+num-epochs: 400
+lambda: 1.0
+
+network-testing-games-per-round: 1000
+network-testing-threads: 10
+num-workers: 6
+
+build-engine-arch: x86-64-bmi2
+workspace-path: /root/easy-train-data
+gpus: "0,"
