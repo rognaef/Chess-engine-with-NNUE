@@ -1,4 +1,0 @@
-fastapi
-uvicorn
-seaborn
-jinja2
