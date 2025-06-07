@@ -2,20 +2,24 @@
 platform win32 -- Python 3.10.0, pytest-8.3.5, pluggy-1.5.0
 rootdir: C:\Users\roger\Documents\Projekte\eva-deep-reinforcement-learning\00_src
 plugins: cov-6.1.1
-collected 13 items
+collected 18 items
 
-tests\chess_bot\test_pure_stockfish_client.py ...                        [ 23%]
-tests\chess_bot\test_stockfish_client.py ...                             [ 46%]
-tests\environment\test_chess_cli.py .......                              [100%]
+tests\chess_bot\keras\test_halfkp.py .                                   [  5%]
+tests\chess_bot\keras\test_keras_client.py ...                           [ 22%]
+tests\chess_bot\stockfish\test_pure_stockfish_client.py ...              [ 38%]
+tests\chess_bot\stockfish\test_stockfish_client.py ...                   [ 55%]
+tests\environment\test_chess_cli.py ........                             [100%]
 
 =============================== tests coverage ================================
 _______________ coverage: platform win32, python 3.10.0-final-0 _______________
 
-Name                            Stmts   Miss  Cover
----------------------------------------------------
-chess_bot\stockfish_client.py      68      9    87%
-environment\chess_cli.py           68      1    99%
-main.py                             4      4     0%
----------------------------------------------------
-TOTAL                             140     14    90%
-======================= 13 passed in 141.03s (0:02:21) ========================
+Name                                      Stmts   Miss  Cover
+-------------------------------------------------------------
+chess_bot\keras\halfkp.py                    44      0   100%
+chess_bot\keras\keras_client.py              61      3    95%
+chess_bot\stockfish\stockfish_client.py      68      9    87%
+environment\chess_cli.py                     80      1    99%
+main.py                                       4      4     0%
+-------------------------------------------------------------
+TOTAL                                       257     17    93%
+======================= 18 passed in 573.28s (0:09:33) ========================

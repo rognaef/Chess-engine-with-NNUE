@@ -1,6 +1,7 @@
 import chess
 from chess import Square, Move
-from chess_bot.stockfish_client import StockfishClient
+from chess_bot.stockfish.stockfish_client import StockfishClient
+from chess_bot.keras.keras_client import KerasClient
 from colorama import Fore, Style, init
 
 UNICODE_PIECES = {
@@ -9,26 +10,37 @@ UNICODE_PIECES = {
 }
 
 class ChessCLI:
-    bot:StockfishClient
+    stockfish:StockfishClient
+    keras:KerasClient
+    eninge: object
     board:chess.Board
 
     def __init__(self) -> None:
-        self.bot = StockfishClient(file_path_nnue="nnue/main.nnue")
+        self.stockfish = StockfishClient(file_path_nnue="model/main.nnue")
+        self.keras = KerasClient()
+        self.eninge = self.stockfish
         self.board = chess.Board()
         init(autoreset=True)
 
     def start(self) ->None:
         print("Welcome")
-        print("Type a move (e.g., e2e4), or a command ('undo', 'reset', 'quit'):")
+        print("Type a move (e.g., e2e4), or a command ('toggle_engine', 'undo', 'reset', 'quit'):")
         self._display_board()
 
         while True:
             cmd = input("\n> ").strip().lower()
 
             if cmd == "quit":
-                del self.bot
+                del self.stockfish
                 print("Goodbye!")
                 break
+            elif cmd == "toggle_engine":
+                if self.eninge == self.stockfish:
+                    self.eninge = self.keras
+                    print("Switched to keras.")
+                elif self.eninge == self.keras:
+                    self.eninge = self.stockfish
+                    print("Switched to stockfish.")
             elif cmd == "undo":
                 if self.board.move_stack:
                     self.board.pop()
@@ -49,7 +61,7 @@ class ChessCLI:
                         print(f"Move {cmd} played.")
                         self._display_board()
                         # opponent
-                        bot_move = self.bot.eval_best_move([move.uci() for move in self.board.move_stack])
+                        bot_move = self.stockfish.eval_best_move([move.uci() for move in self.board.move_stack]) if self.eninge == self.stockfish else self.keras.find_best_move(self.board)
                         move = chess.Move.from_uci(bot_move)
                         self.board.push(move)
                         print(f"Opponent played {bot_move}.")

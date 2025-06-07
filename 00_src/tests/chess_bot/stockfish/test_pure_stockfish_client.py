@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock, patch
-from chess_bot.stockfish_client import StockfishClient
+from chess_bot.stockfish.stockfish_client import StockfishClient
 
 @pytest.fixture
 def mock_container():

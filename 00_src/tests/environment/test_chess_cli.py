@@ -33,6 +33,11 @@ def test_reset_board():
     output = run_cli_with_inputs(["e2e4", "reset", "quit"])
     assert "Board reset." in output
 
+def test_toggle_eninge():
+    output = run_cli_with_inputs(["toggle_engine", "toggle_engine", "toggle_engine", "e2e4", "quit"])
+    assert "Switched to keras" in output
+    assert "Switched to stockfish" in output
+
 def test_display_board():
     output = run_cli_with_inputs(["board", "quit"])
     assert "♖ ♘ ♗ ♕ ♔ ♗ ♘ ♖" in output  # Should contain initial board layout

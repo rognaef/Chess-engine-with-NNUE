@@ -1,5 +1,5 @@
 import pytest
-from chess_bot.stockfish_client import StockfishClient
+from chess_bot.stockfish.stockfish_client import StockfishClient
 
 @pytest.fixture
 def client():
@@ -17,5 +17,5 @@ def test_eval_best_move(client):
     assert client.eval_best_move(moves=moves) == "b5a4"
 
 def test_load_nnue():
-    testee = StockfishClient(file_path_nnue="nnue/test.nnue")
+    testee = StockfishClient(file_path_nnue="model/test.nnue")
     del testee
