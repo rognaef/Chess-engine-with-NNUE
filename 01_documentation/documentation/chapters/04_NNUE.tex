@@ -1,0 +1,226 @@
+\section{NNUE}
+\label{Sec:NNUE}
+
+In diesem Kapitel wird die Efficiently Updatable Neural Network (NNUE)-Architektur genauer beschrieben. 
+Dafür wird im ersten Abschnitt der Input des Netzwerks erläutert.
+Der zweite Abschnitt befasst sich mit dem 'Efficiently Updatable'-Teil des Netzwerks.
+Im dritten Abschnitt wird das komplette Netztwerk behandelt.
+Schlussendlich wird das Analysieren einer Schachposition im letzten Abschnitt angegangen.
+
+% ******************************************************************************************************************************
+% HalfKP
+% ******************************************************************************************************************************
+\subsection{HalfKP}
+\label{Subsec:HalfKP}
+
+HalfKP (Half-King-Piece relationship) ist eine binäres Encoding einer Schachposition. 
+Dabei wird die Spielposition aus Sicht der beiden Spieler betrachtet. Für einen Spieler werden dazu folgende Triplets ausgewertet~\cite{klein_neural_2022}:
+
+\begin{addmargin}[1 cm]{1 cm}
+    \lstset{language=Python}
+    \begin{lstlisting}
+		(eigener Koenig, eigene Spielfigur, Position der Spielfigur)
+		(eigener Koenig, gegnerische Spielfigur, Position der Spielfigur)
+    \end{lstlisting}
+\end{addmargin}
+
+Für eine Schachposition wird so eine Representation einer Schachposition erstellt, welche aus mehrheitlich Nullen besteht.
+Um dies zu verdeutlichen, kann dies an der Ausgangsstellung einer Schachpartie (siehe Abbildung \ref{fig:Schachbrett}) gezeigt werden.
+Hierbei entstehen nur Nullen bis das erste Mal die Königsposition e1 erreicht wird~\cite{klein_neural_2022}:
+
+\begin{addmargin}[1 cm]{1 cm}
+    \lstset{language=Python}
+    \begin{lstlisting}
+		(eigener Koenig a1, eigene Koenigin a1) => 0
+		(eigener Koenig a1, eigene Koenigin b2) => 0
+		...
+		(eigener Koenig e1, eigene Koenigin c1) => 0
+		(eigener Koenig e1, eigene Koenigin d1) => 1
+		(eigener Koenig e1, eigene Koenigin e1) => 0
+		...
+		(eigener Koenig h8, eigene Koenigin g8) => 0
+		(eigener Koenig h8, eigene Koenigin h8) => 0
+    \end{lstlisting}
+\end{addmargin}
+
+Es werden alle 64 Königspositionen, 10 Spielfiguren (eigene/gegnerische Königin, Turm, Läufer, Springer und Bauer) und deren 64 möglichen Positonen behandelt. 
+Somit werden 40960 (64x10x64) Inputbits pro Spieler, also insgesamt 81920 (40960x2) benötigt für eine Schachposition.
+Dies scheint sehr unvorteilhaft zu sein, jedoch kann diese Struktur optimal geupdatet werden, wie im nächsten Abschnitt beschrieben wird~\cite{klein_neural_2022}.
+
+% ******************************************************************************************************************************
+% Akkumulator
+% ******************************************************************************************************************************
+\subsection{Akkumulator}
+\label{Subsec:Akkumulator}
+
+Pro Schachzug kann jeweils nur eine Spielfigur bewegt werden. 
+Somit ändern nur wenige Bits des Input von Null auf Eins oder umgekehrt.
+Dies wird vom Akkumulator ausgenutzt, um mit möglichst wenig Rechenleistung die Position zu aktualiseren.
+Dabei können einzelne Figuren wie folgt geupdatet werden~\cite{noauthor_nnue-pytorchdocsnnuemd_nodate}:
+
+\begin{addmargin}[1 cm]{1 cm}
+    \lstset{language=Python}
+    \begin{lstlisting}
+		accumulator += weights[(A1, C3, pawn, white)];
+    \end{lstlisting}
+\end{addmargin}
+
+Dazu muss die Berrechnung der Gewichtung einer Spielfigur optimiert werden.
+Um dieses Problem möglichst fokusiert zu behandeln, wird nur die Berrechnung des ersten Layers eines Spielers ohne Biases angeschaut.
+Dabei ist $w_i^j$ die Gewichtung des Inputs i der mit dem Knoten j der ersten Schicht verbunden ist und $x_i$ ein Inputbit~\cite{klein_neural_2022}.
+\begin{equation}
+	\mathbf{w} = 
+  \begin{bmatrix}
+  w^0_0 & w^0_1 & \cdots & w^0_{40959} \\
+  w^1_0 & w^1_1 & \cdots & w^1_{40959} \\
+  \vdots & \vdots & \ddots & \vdots \\
+  w^{255}_0 & w^{255}_1 & \cdots & w^{255}_{40959}
+  \end{bmatrix}
+  ,\quad
+  \text{and } \mathbf{x} = 
+  \begin{bmatrix}
+  x_0 \\
+  x_1 \\
+  \vdots \\
+  x_{40959}
+  \end{bmatrix}
+	\label{Eq:Gewichtungen} 
+\end{equation}
+
+Somit wird folgendes Berrechnet:
+
+\begin{equation}
+  \begin{bmatrix}
+  w^0_0 x_0 + w^0_1 x_1 + \cdots + w^0_{40959} x_{40959} \\
+  w^1_0 x_0 + w^1_1 x_1 + \cdots + w^1_{40959} x_{40959} \\
+  \vdots \\
+  w^{255}_0 x_0 + w^{255}_1 x_1 + \cdots + w^{255}_{40959} x_{40959}
+  \end{bmatrix}
+	\label{Eq:Calc} 
+\end{equation}
+
+Viele der $x_i$ sind jedoch Null und daher ist es viel sinnvoller, die gewünschten Werte iterativ zu berechnen, anstatt die beiden Matrizen zu multiplizieren (wie es in einem allgemeinen Neuronalen Netzwerk mit GPU-Unterstützung geschehen würde)~\cite{klein_neural_2022}.
+
+\begin{enumerate}
+  \item Als Erstes initialisieren wir das Resultat \( \mathbf{r} = 
+  \begin{bmatrix}
+  0 \\
+  \vdots \\
+  0
+  \end{bmatrix} \)
+
+  \item Dann wird für jedes \( i \) in \( 0 \cdots 40959 \)
+  \begin{itemize}
+    \item wenn \( x_i \) Null ist wird dieses Element übersprungen und mit dem nächste Element weitergemacht \( i := i + 1 \)
+
+    \item wenn \( x_i \) nicht Null ist, wird das Resultat aktualisiert
+    \[
+    \mathbf{r} := \mathbf{r} + x_i 
+    \begin{bmatrix}
+    w^0_i \\
+    \vdots \\
+    w^{255}_i
+    \end{bmatrix}
+    \]
+  \end{itemize}
+\end{enumerate}
+
+Somit kann \( \mathbf{r} = \mathbf{w} \mathbf{x} \) iterativ behandelt werden. Da \( x_i \) nur in wenigen Fällen nicht Null ist, wird nur ein kurze Schleife ausgeführt. Da es sich bei \( x_i \) um ein Inputbit handelt, kann es nur entweder Null oder Eins sein, und somit kann
+
+\[
+x_i 
+\begin{bmatrix}
+w^0_i \\
+\vdots \\
+w^{255}_i
+\end{bmatrix}
+\quad \text{vereinfacht werden zu} \quad
+\begin{bmatrix}
+w^0_i \\
+\vdots \\
+w^{255}_i
+\end{bmatrix}
+\]
+
+Somit kann der Vektor $\mathbf{r}$ berrechnet werden, welcher eine Spalte und 255 Zeilen hat.
+Wird nun ein Zug aussgeführt, welcher kein Königszug ist, dann gibt es nur ein Inputbit (Beispielsweise 3), das sich von Eins auf Null für die Position ändert, 
+an der die Figur stand und ein Inputbit (Beispielsweise 7), das sich von Null auf Eins ändert, wo die Figur platziert wird. Um die neuen Werte $\mathbf{r'}$ zu erhalten, muss der Akkumulator die folgende Berrechnung ausführen~\cite{klein_neural_2022}:
+
+\begin{equation}
+    \mathbf{r'} = \mathbf{r} - 
+    \begin{bmatrix}
+    w^0_3 \\
+    \vdots \\
+    w^{255}_3
+    \end{bmatrix}
+    +
+    \begin{bmatrix}
+    w^0_7 \\
+    \vdots \\
+    w^{255}_7
+    \end{bmatrix}
+	\label{Eq:Acc}
+\end{equation}
+
+Diese Berrechnung ist viel effizienter als die anfängliche Matrizenmultiplikation.
+Um NNUE in Schachengines noch effizienter zu gestalten werden die Werte quantisiert und auf CPU-Operationen optimiert.
+Dies ist jedoch ausserhalb des Umfangs dieses Berichts~\cite{noauthor_nnue-pytorchdocsnnuemd_nodate}.
+
+% ******************************************************************************************************************************
+% Architektur
+% ******************************************************************************************************************************
+\subsection{Architektur}
+\label{Subsec:Architektur}
+
+In einer simplen NNUE-Architektur (siehe Abbildung \ref{fig:NNUE-Architektur}) wird der Input beider Spieler in seperaten Tensoren dem Netzwerk übergeben.
+Dann werden in einem ersten Schritt geteilte Gewichtungen verwendet um die Spielerpositonen zu analysieren, bevor diese zusammengeführt werden.
+Am Schluss wird der Output normalerweise auf einen Centipawn-Skalierung (0=Verloren, 0.5=Unentschieden, 1=Gewonnen) oder ähnliche Bewertung gemappt~\cite{noauthor_nnue-pytorchdocsnnuemd_nodate}.
+
+\clearpage
+\begin{figure}[htb!]
+	\centering
+	\caption[NNUE-Architektur]{NNUE-Architektur}
+	\vspace{2mm}
+	\includegraphics[width=98mm]{images/model.png}
+	\label{fig:NNUE-Architektur}
+\end{figure}
+
+% ******************************************************************************************************************************
+% Suchalgorithmus
+% ******************************************************************************************************************************
+\subsection{Suchalgorithmus}
+\label{Subsec:Suchalgorithmus}
+
+Um den besten Schachzug mit der NNUE-Architektur vorherzusagen, werden mehrere Schachzüge in der Zukunft analysiert.
+Dadurch wird nicht der nächst beste Schazug gewählt, sondern die allgemeine Schachposition verbessert.
+Mit einem Suchalgorithmus werden diese Zukünftigen Schachpositionen analysiert.
+Dabei sind im Schach die Suchalgorithmen MCTS (Monte Carlo Tree Search) und Alpha-Beta-Suche am weitesten verbreitet.
+Mit MCTS wird ein Suchbaum erstellt, welcher mit einer Heuristik den Baum durchsucht.
+Wobei Alpha-Beta-Suche einen kompletten Suchbaum erstellt, welcher durch die Tiefe limitiert wird.
+Um möglichst viele Schachpositionen wird Alpha-Beta-Suche bevorzugt, da keine Heuristik ausgeführt werden muss.
+Dies wird in neueren Schachengines bevorzugt (siehe Tabelle \ref{Tab:Schachengine-Geschwindikeiten}) ~\cite{klein_neural_2022}.
+
+\begin{table}[htb!]
+	\centering
+	\caption[Schachengine-Geschwindikeiten~\cite{klein_neural_2022}]{Schachengine-Geschwindikeiten~\cite{klein_neural_2022}}
+    \begin{tabular}{ l l l}
+    Schachengine & Positionen pro Sekunde & Suchalgorithmus \\ \hline
+    DeepBlue       & 200'000'000      & Alpha-Beta-Suche \\
+    Stockfish 8     & 70'000'000     & Alpha-Beta-Suche  \\ 
+    AlphaZero        & 80'000      & MCTS  \\ 
+    \end{tabular}
+	\label{Tab:Schachengine-Geschwindikeiten}	
+\end{table}
+
+Die Alpha-Beta-Suche optimiert dabei das Durchsuchen des vollständigen Spielbaums (siehe Abbildung \ref{fig:Alpha-Beta-Suche}).
+Alpha ist dabei die beste Punktzahl, die der maximierende Spieler bis jetzt garantieren kann.
+Beta ist dabei die beste Punktzahl, die der minimierende Spieler bis jetzt garantieren kann.
+Wenn bei der Suche festgestellt wird, dass ein Zug zu einem schlechteren Ergebnis führt als ein zuvor untersuchter Zug, wird dieser Zweig abgeschnitten, da der Gegner dieses Ergebnis niemals zulassen wird~\cite{crafter_alpha_2018}.
+
+\begin{figure}[htb!]
+	\centering
+	\caption[Alpha-Beta-Suche~\cite{crafter_alpha_2018}]{Alpha-Beta-Suche~\cite{crafter_alpha_2018}}
+	\vspace{2mm}
+	\includegraphics[width=12cm]{images/AB_pruning.png}
+	\label{fig:Alpha-Beta-Suche}
+\end{figure}

@@ -1,0 +1,85 @@
+\section{Training und Testing}
+\label{Sec:Training und Testing}
+
+Eine NNUE Implementation in Keras und eine moderne Implementation von Stockfish werden im ersten Abschnitt trainiert.
+Im zwiten Abschnitt werden diese verglichen.
+
+% ******************************************************************************************************************************
+% Training
+% ******************************************************************************************************************************
+\subsection{Training}
+\label{Subsec:Training}
+
+Eine einfache NNUE-Architektur analog Abbildung \ref{fig:NNUE-Architektur} wurde in Keras erstellt, dabei wurde der Akkumulator und weitere Optimierungen ausgelassen.
+Als Trainingsdatensatz wurden gespielte Lichess.org-Partien verwendet~\cite{noauthor_lichess_nodate}.
+Die Partien wurden als PGN-Dateien abgelegt. Die Datenmengen mit mehreren hunderten Gigabytes übersteigen aber jeden einfachen Rechner.
+Daher wurde zuerst mit einer kleineren Teilmenge der Daten trainiert (siehe Abbildung \ref{fig:Training Teilmenge}).
+
+\begin{figure}[H]
+	\centering
+	\caption[Training Teilmenge]{Training Teilmenge}
+	\vspace{2mm}
+	\includegraphics[width=13cm]{images/keras_small.png}
+	\label{fig:Training Teilmenge}
+\end{figure}
+
+Hierbei sieht das Training stabil aus. 
+Bei grösseren Datenmengen überschreitet die Vielfalt der Schachpositionen aber die Kapazität eines einfachen Rechners (siehe Abbildung \ref{fig:Training}).
+
+\begin{figure}[H]
+	\centering
+	\caption[Training]{Training}
+	\vspace{2mm}
+	\includegraphics[width=13cm]{images/keras.png}
+	\label{fig:Training}
+\end{figure}
+
+Es ist nurnoch Rauschen zu erkennen. Mit grösseren Batchsizes könnten genauere Trainingskurven erreicht werden.
+Weiteres Hyperparametertuning könnte ebenfalls vorteilhaft sein. 
+Jedoch wird das Training auf diesen Datenmengen grössere Resourcen benötigen, also für dieses Projekt vorgesehen sind.
+
+Bei der Strockfish-Engine wurde das aktuelle Netzwerk verwendet ~\cite{noauthor_stockfish_nodate}.
+Dieses wurde nachtrainiert mit dem Stockfish spezifischen Trainer ~\cite{noauthor_official-stockfishnnue-pytorch_2025}.
+Als Trainingsdaten wurden bereits erstellte binpack-Datei zugeschnitten auf Stockfish verwendet ~\cite{noauthor_stockfish_nodate}.
+
+% ******************************************************************************************************************************
+% Testing
+% ******************************************************************************************************************************
+\subsection{Testing}
+\label{Subsec:Testing}
+
+Um die Schachengines miteinander zu vergleichen, ist der einfachste Weg diese gegeneinander Spielen zu lassen.
+Die Implementierung in Keras und der nachtrainierte Stockfish übertreffen die Baseline einer zufalls Zugwahl.
+Bei einem Spiel gegeneinander gewinnt die nachtrainierte Stockfish in 29 Zügen.
+Die Endposition ist in Abbildung \ref{fig:Keras gegen Stockfish} zu sehen.
+
+\begin{figure}[H]
+	\centering
+	\caption[Enposition des Schachspiels Keras (weiss) gegen Stockfish (schwarz). Ansicht von ~\cite{noauthor_fide_nodate}]{Enposition des Schachspiels Keras (weiss) gegen Stockfish (schwarz). Ansicht von ~\cite{noauthor_fide_nodate}}
+	\vspace{2mm}
+	\includegraphics[width=8cm]{images/keras_own_stockfish.png}
+	\label{fig:Keras gegen Stockfish}
+\end{figure}
+
+Um gegen die Schachengines zu Spielen wurde ein einfaches Commandline Interface (CLI) entwickelt (siehe Abbildung \ref{fig:Commandline Interface}).
+Mit dem Befehl 'toggle\_engine' kann zwischen den Schachengines gewechselt werden.
+Dabei fällt auf, das die Implementation in Keras noch Schwächen hat und von einem moderaten Schachspieler besiegt werden kann.
+Die nachtrainierten Stockfishengine kann nicht mehr von einem moderaten Schachspieler geschlagen werden.
+
+\begin{figure}[H]
+	\centering
+	\caption[Commandline Interface (CLI)]{Commandline Interface (CLI)}
+	\vspace{2mm}
+	\includegraphics[width=13cm]{images/cli.png}
+	\label{fig:Commandline Interface}
+\end{figure}
+
+Die Funktionsweise des Commandline Interface wurde mit Unit- und Pure-Test sichergestellt (siehe Abbildung \ref{fig:Testing für CLI}).
+
+\begin{figure}[H]
+	\centering
+	\caption[Testing für CLI]{Testing für CLI}
+	\vspace{2mm}
+	\includegraphics[width=13cm]{images/cli_testing.png}
+	\label{fig:Testing für CLI}
+\end{figure}

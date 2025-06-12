@@ -1,0 +1,102 @@
+\section{Schach}
+\label{Sec:Schach}
+
+In diesem Kapitel wird das Spiel Schach beschrieben. Desweiteren werden die zwei weitverbreitesten digitale Formate für Schachpositionen erklärt.
+
+% ******************************************************************************************************************************
+% Spielaufbau
+% ******************************************************************************************************************************
+\subsection{Spielaufbau}
+\label{Subsec:Spielaufbau}
+
+Schach ist ein strategisches Brettspiel für zwei Spieler, das auf einem 8×8-Gitter gespielt wird, das abwechselnd aus hellen und dunklen Feldern besteht (siehe Abbildung \ref{fig:Schachbrett}). 
+Jeder Spieler beginnt mit 16 Figuren: einem König, einer Königin, zwei Türmen, zwei Läufern, zwei Springern und acht Bauern. 
+Ziel des Spiels ist es, den gegnerischen König schachmatt zu setzen, d. h. den König so zu platzieren, dass er sofort gefangen genommen werden kann, ohne dass es einen legalen Zug gibt, um zu entkommen. 
+Weiss beginnt immer das Spiel, und die Spieler wechseln sich dann ab~\cite{noauthor_chesscom_nodate}.
+
+\begin{figure}[htb!]
+	\centering
+	\caption[Schachbrett~\cite{noauthor_chesscom_nodate}]{Schachbrettt~\cite{noauthor_chesscom_nodate}}
+	\vspace{2mm}
+	\includegraphics[width=9cm]{images/chess.png}
+	\label{fig:Schachbrett}	
+\end{figure}
+
+Jede Art von Figur bewegt sich auf eine bestimmte Weise. 
+Der König kann sich ein Feld in jede beliebige Richtung bewegen, während die Dame eine beliebige Anzahl von Feldern in einer geraden Linie vertikal, horizontal oder diagonal bewegen kann.
+Türme bewegen sich in geraden Linien entlang von Reihen oder Feldern, Läufer bewegen sich diagonal, und Springer bewegen sich in L-Form (zwei Felder in eine Richtung und eines in eine orthogonale Richtung). 
+Bauern ziehen ein Feld vorwärts, schlagen aber diagonal. Beim ersten Zug haben sie die Möglichkeit, sich zwei Felder vorwärts zu bewegen. 
+Erreicht ein Bauer das gegenüberliegende Ende des Brettes, wird er zu einer anderen Figur, in der Regel einer Dame, umgewandelt~\cite{noauthor_chesscom_nodate}.
+
+\begin{table}[htb!]
+	\centering
+	\caption[Spielfiguren]{Spielfiguren}
+    \begin{tabular}{ l l l l l }
+    Spielfigur & Symbol & Punkte & Anzahl & Aktionen                                                                                                                                      \\ \hline
+    König       & K      & -      & 1      & Ein Schritt in jede Richtung                                                                                                                  \\
+    Königin     & Q      & 9      & 1      & Diagonal, Horizontal und Vertikal                                                                                                             \\ 
+    Turm        & R      & 5      & 2      & Horizontal und Vertikal                                                                                                                       \\ 
+    Läufer      & B      & 3      & 2      & Diagonal                                                                                                                                      \\ 
+    Springer    & N      & 3      & 2      & L-Form (2+1)                                                                                                                                  \\ 
+    Bauer       & P      & 1      & 8      & \begin{tabular}[c]{@{}l@{}}Ein Schritt vorwärts \\ Bei der ersten Bewegung sind zwei möglich \\ Schlägt diagonal mit einem Schritt\end{tabular} \\
+    \end{tabular}
+	\label{Tab:Spielfiguren}	
+\end{table}
+
+Im Schach gibt es zusätzlich noch besondere Regeln zu beachten.
+Die Rochade ist ein Zug, an dem der König und einer der Türme beteiligt sind. Sie erlaubt es dem König, zwei Felder in Richtung des Turms zu ziehen, und der Turm zieht auf das Feld, das der König überquert hat. 
+Dieser Zug ist nur erlaubt, wenn keine der beiden Figuren zuvor bewegt wurden, die Felder zwischen ihnen leer sind und der König nicht im Schach steht, durchzieht oder endet. 
+En passant ist ein spezieller Bauernschlag, der erfolgt, wenn sich ein gegnerischer Bauer von seiner Ausgangsstellung zwei Felder nach vorne bewegt und neben dem eigenen Bauern landet.
+Er kann ihn schlagen, als ob er sich nur ein Feld bewegt hätte~\cite{noauthor_chesscom_nodate}.
+
+Eine Schachpartie kann auf mehrere Arten enden. 
+Am entscheidendsten ist das Schachmatt, bei dem ein Spieler den gegnerischen König erfolgreich einfängt. 
+Andere Endungen sind Patt, wenn ein Spieler keine erlaubten Züge hat, aber nicht im Schach steht (was zu einem Remis führt), und Remis durch Vereinbarung zwischen den Spielern. 
+Es gibt auch technische Unentschieden wie die dreifache Wiederholung (dieselbe Stellung wird dreimal wiederholt), die 50-Züge-Regel (kein Schlagen oder Bauernzug in fünfzig Zügen) und unzureichendes Material, wenn keiner der Spieler genug Material hat, um schachmatt zu setzen~\cite{noauthor_chesscom_nodate}.
+
+% ******************************************************************************************************************************
+% FEN (Forsyth–Edwards Notation)
+% ******************************************************************************************************************************
+\subsection{FEN (Forsyth–Edwards Notation)}
+\label{Subsec:FEN}
+
+Die Forsyth-Edwards-Notation (FEN) wird verwendet, um eine einzelne Stellung auf dem Schachbrett zu beschreiben. 
+Sie bietet eine kurze, standardisierte Zeichenkette, die die Anordnung der Figuren, den Zug des Spielers, das Rochaderecht, die En-Passant-Verfügbarkeit, die Anzahl der Halbzüge seit dem letzten Bauernzug oder dem Schlagen (bei Remisregeln) und die vollständige Zugnummer enthält~\cite{noauthor_chesscom_nodate}. 
+Die Ausgangsstellung einer Schachpartie in FEN ist zum Beispiel:
+
+\begin{addmargin}[1 cm]{1 cm}
+    \lstset{language=Python}
+    \begin{lstlisting}
+    rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+    \end{lstlisting}
+\end{addmargin}
+
+Das bedeutet, dass alle Figuren an ihren ursprünglichen Plätzen stehen, dass Weiß am Zug ist, dass beide Seiten am Königsflügel und am Damenflügel Burgen bauen können, dass es kein En-Passant-Feld gibt, dass seit einem Bauernzug oder einem Schlag keine Halbzüge vergangen sind und dass dies der erste Zug der Partie ist~\cite{noauthor_chesscom_nodate}.
+
+% ******************************************************************************************************************************
+% PGN (Portable Game Notation)
+% ******************************************************************************************************************************
+\subsection{PGN (Portable Game Notation)}
+\label{Subsec:PGN}
+Portable Game Notation (PGN) wird verwendet, um ganze Partien in einem strukturierten Textformat aufzuzeichnen, das sowohl Metadaten als auch die Zugliste enthält. 
+Eine PGN-Datei beginnt mit Kopfzeilen, die den Kontext angeben, wie Spielernamen, Datum, Ereignis und Ergebnis, gefolgt von den Zügen in algebraischer Notation~\cite{noauthor_chesscom_nodate}. 
+Zum Beispiel:
+
+\begin{addmargin}[1 cm]{1 cm}
+    \lstset{language=Python}
+    \begin{lstlisting}
+    [Event "Friendly Game"]
+    [Site "Online"]
+    [Date "2025.06.12"]
+    [Round "-"]
+    [White "Alice"]
+    [Black "Bob"]
+    [Result "1-0"]
+
+    1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 10. d4 Nbd7 1-0
+    \end{lstlisting}
+\end{addmargin} 
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 beschreibt die ersten paar Züge einer gewöhnlichen Eröffnung. 
+PGN verwendet auch spezielle Symbole wie O-O für die Rochade am Königsflügel, x für Schlagen, + für Schach und \# für Schachmatt. 
+Es schließt mit einem Ergebnisindikator wie 1-0 (Weiß gewinnt), 0-1 (Schwarz gewinnt) oder 1/2-1/2 (Remis) ab~\cite{noauthor_chesscom_nodate}.
