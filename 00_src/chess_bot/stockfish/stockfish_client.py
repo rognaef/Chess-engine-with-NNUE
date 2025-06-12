@@ -35,7 +35,7 @@ class StockfishClient():
     def eval_best_move(self, moves:list, depth: int = 15) -> str:
         position_command = f"position startpos moves {' '.join(moves)}"
         self._send(content=position_command ,end_marker=moves[-1])
-        tokens = self._send(content = "go depth {depth}".format(depth=depth), end_marker="ponder").split()
+        tokens = self._send(content = "go depth {depth}".format(depth=depth), end_marker="bestmove").split()
         try:
             bestmove_index = tokens.index("bestmove")
             return tokens[bestmove_index + 1]
