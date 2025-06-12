@@ -2,10 +2,9 @@ import tensorflow as tf
 import chess
 import math
 import tensorflow as tf
-from tensorflow.keras.models import load_model
 from halfkp import get_halfkp_indeces
 
-model = load_model('checkpoints/01.keras')
+model = tf.keras.models.load_model('checkpoints/03.keras')
 
 def evaluate_board(board):
     inputs = get_halfkp_indeces(board)
