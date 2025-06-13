@@ -62,9 +62,8 @@ Die Endposition ist in Abbildung \ref{fig:Keras gegen Stockfish} zu sehen.
 \end{figure}
 
 Um gegen die Schachengines zu Spielen wurde ein einfaches Commandline Interface (CLI) entwickelt (siehe Abbildung \ref{fig:Commandline Interface}).
-Mit dem Befehl 'toggle\_engine' kann zwischen den Schachengines gewechselt werden.
-Dabei fällt auf, das die Implementation in Keras noch Schwächen hat und von einem moderaten Schachspieler besiegt werden kann.
-Die nachtrainierten Stockfishengine kann nicht mehr von einem moderaten Schachspieler geschlagen werden.
+Mit dem Befehl 'toggle\_engine' kann zwischen den Schachengines gewechselt werden. 
+Dies kann auch mitten in einem Schachspiel umgeschalten werden, da die Schachengines den FEN-String auswerten.
 
 \begin{figure}[H]
 	\centering
@@ -74,6 +73,8 @@ Die nachtrainierten Stockfishengine kann nicht mehr von einem moderaten Schachsp
 	\label{fig:Commandline Interface}
 \end{figure}
 
+Dabei fällt auf, das die Implementation in Keras noch Schwächen hat und von einem moderaten Schachspieler besiegt werden kann.
+Die nachtrainierten Stockfishengine kann nicht mehr von einem moderaten Schachspieler geschlagen werden.
 Die Funktionsweise des Commandline Interface wurde mit Unit- und Pure-Test sichergestellt (siehe Abbildung \ref{fig:Testing für CLI}).
 
 \begin{figure}[H]

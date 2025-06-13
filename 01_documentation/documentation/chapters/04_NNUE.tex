@@ -197,17 +197,16 @@ Mit einem Suchalgorithmus werden diese Zukünftigen Schachpositionen analysiert.
 Dabei sind im Schach die Suchalgorithmen MCTS (Monte Carlo Tree Search) und Alpha-Beta-Suche am weitesten verbreitet.
 Mit MCTS wird ein Suchbaum erstellt, welcher mit einer Heuristik den Baum durchsucht.
 Wobei Alpha-Beta-Suche einen kompletten Suchbaum erstellt, welcher durch die Tiefe limitiert wird.
-Um möglichst viele Schachpositionen wird Alpha-Beta-Suche bevorzugt, da keine Heuristik ausgeführt werden muss.
-Dies wird in neueren Schachengines bevorzugt (siehe Tabelle \ref{Tab:Schachengine-Geschwindikeiten}) ~\cite{klein_neural_2022}.
+Wenn eine Schachengine effizienter Positionen evaluieren kann, wird meist auf die Alpha-Beta-Suche bevorzugt (siehe Tabelle \ref{Tab:Schachengine-Geschwindikeiten}) ~\cite{klein_neural_2022}.
 
 \begin{table}[htb!]
 	\centering
 	\caption[Schachengine-Geschwindikeiten~\cite{klein_neural_2022}]{Schachengine-Geschwindikeiten~\cite{klein_neural_2022}}
     \begin{tabular}{ l l l}
     Schachengine & Positionen pro Sekunde & Suchalgorithmus \\ \hline
-    DeepBlue       & 200'000'000      & Alpha-Beta-Suche \\
-    Stockfish 8     & 70'000'000     & Alpha-Beta-Suche  \\ 
-    AlphaZero        & 80'000      & MCTS  \\ 
+    DeepBlue~\cite{campbell_deep_2002}    & 200'000'000      & Alpha-Beta-Suche \\
+    Stockfish 8~\cite{noauthor_stockfish_nodate-1}   & 70'000'000     & Alpha-Beta-Suche  \\ 
+    AlphaZero~\cite{silver_mastering_2017}      & 80'000      & MCTS  \\ 
     \end{tabular}
 	\label{Tab:Schachengine-Geschwindikeiten}	
 \end{table}
