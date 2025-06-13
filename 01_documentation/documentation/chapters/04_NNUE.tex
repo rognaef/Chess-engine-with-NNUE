@@ -4,7 +4,7 @@
 In diesem Kapitel wird die Efficiently Updatable Neural Network (NNUE)-Architektur genauer beschrieben. 
 Dafür wird im ersten Abschnitt der Input des Netzwerks erläutert.
 Der zweite Abschnitt befasst sich mit dem 'Efficiently Updatable'-Teil des Netzwerks.
-Im dritten Abschnitt wird das komplette Netztwerk behandelt.
+Im dritten Abschnitt wird das komplette Netzwerk behandelt.
 Schlussendlich wird das Analysieren einer Schachposition im letzten Abschnitt angegangen.
 
 % ******************************************************************************************************************************
@@ -13,7 +13,7 @@ Schlussendlich wird das Analysieren einer Schachposition im letzten Abschnitt an
 \subsection{HalfKP}
 \label{Subsec:HalfKP}
 
-HalfKP (Half-King-Piece relationship) ist eine binäres Encoding einer Schachposition. 
+HalfKP (Half-King-Piece relationship) ist ein binäres Encoding einer Schachposition. 
 Dabei wird die Spielposition aus Sicht der beiden Spieler betrachtet. Für einen Spieler werden dazu folgende Triplets ausgewertet~\cite{klein_neural_2022}:
 
 \begin{addmargin}[1 cm]{1 cm}
@@ -24,7 +24,7 @@ Dabei wird die Spielposition aus Sicht der beiden Spieler betrachtet. Für einen
     \end{lstlisting}
 \end{addmargin}
 
-Für eine Schachposition wird so eine Representation einer Schachposition erstellt, welche aus mehrheitlich Nullen besteht.
+Für eine Schachposition wird so eine Representation einer Schachposition erstellt, welche mehrheitlich aus Nullen besteht.
 Um dies zu verdeutlichen, kann dies an der Ausgangsstellung einer Schachpartie (siehe Abbildung \ref{fig:Schachbrett}) gezeigt werden.
 Hierbei entstehen nur Nullen bis das erste Mal die Königsposition e1 erreicht wird~\cite{klein_neural_2022}:
 
@@ -43,8 +43,8 @@ Hierbei entstehen nur Nullen bis das erste Mal die Königsposition e1 erreicht w
     \end{lstlisting}
 \end{addmargin}
 
-Es werden alle 64 Königspositionen, 10 Spielfiguren (eigene/gegnerische Königin, Turm, Läufer, Springer und Bauer) und deren 64 möglichen Positonen behandelt. 
-Somit werden 40960 (64x10x64) Inputbits pro Spieler, also insgesamt 81920 (40960x2) benötigt für eine Schachposition.
+Es werden alle 64 Königspositionen, 10 Spielfiguren (eigene/gegnerische Königin, Turm, Läufer, Springer und Bauer) und deren 64 möglichen Positionen behandelt. 
+Somit werden 40960 (64x10x64) Inputbits pro Spieler, also insgesamt 81920 (40960x2) für eine Schachposition benötigt.
 Dies scheint sehr unvorteilhaft zu sein, jedoch kann diese Struktur optimal geupdatet werden, wie im nächsten Abschnitt beschrieben wird~\cite{klein_neural_2022}.
 
 % ******************************************************************************************************************************
@@ -54,8 +54,8 @@ Dies scheint sehr unvorteilhaft zu sein, jedoch kann diese Struktur optimal geup
 \label{Subsec:Akkumulator}
 
 Pro Schachzug kann jeweils nur eine Spielfigur bewegt werden. 
-Somit ändern nur wenige Bits des Input von Null auf Eins oder umgekehrt.
-Dies wird vom Akkumulator ausgenutzt, um mit möglichst wenig Rechenleistung die Position zu aktualiseren.
+Somit ändern nur wenige Bits den Input von Null auf Eins oder umgekehrt.
+Dies wird vom Akkumulator ausgenutzt, um mit möglichst wenig Rechenleistung die Position zu aktualisieren.
 Dabei können einzelne Figuren wie folgt geupdatet werden~\cite{noauthor_nnue-pytorchdocsnnuemd_nodate}:
 
 \begin{addmargin}[1 cm]{1 cm}
@@ -65,9 +65,9 @@ Dabei können einzelne Figuren wie folgt geupdatet werden~\cite{noauthor_nnue-py
     \end{lstlisting}
 \end{addmargin}
 
-Dazu muss die Berrechnung der Gewichtung einer Spielfigur optimiert werden.
-Um dieses Problem möglichst fokusiert zu behandeln, wird nur die Berrechnung des ersten Layers eines Spielers ohne Biases angeschaut.
-Dabei ist $w_i^j$ die Gewichtung des Inputs i der mit dem Knoten j der ersten Schicht verbunden ist und $x_i$ ein Inputbit~\cite{klein_neural_2022}.
+Dazu muss die Berechnung der Gewichtung einer Spielfigur optimiert werden.
+Um dieses Problem möglichst fokussiert zu behandeln, wird nur die Berechnung des ersten Layers eines Spielers ohne Biases angeschaut.
+Dabei ist $w_i^j$ die Gewichtung des Inputs i, der mit dem Knoten j der ersten Schicht verbunden ist und $x_i$ ein Inputbit~\cite{klein_neural_2022}.
 \begin{equation}
 	\mathbf{w} = 
   \begin{bmatrix}
@@ -87,7 +87,7 @@ Dabei ist $w_i^j$ die Gewichtung des Inputs i der mit dem Knoten j der ersten Sc
 	\label{Eq:Gewichtungen} 
 \end{equation}
 
-Somit wird folgendes Berrechnet:
+Somit wird Folgendes berechnet:
 
 \begin{equation}
   \begin{bmatrix}
@@ -111,7 +111,7 @@ Viele der $x_i$ sind jedoch Null und daher ist es viel sinnvoller, die gewünsch
 
   \item Dann wird für jedes \( i \) in \( 0 \cdots 40959 \)
   \begin{itemize}
-    \item wenn \( x_i \) Null ist wird dieses Element übersprungen und mit dem nächste Element weitergemacht \( i := i + 1 \)
+    \item wenn \( x_i \) Null ist, wird dieses Element übersprungen und mit dem nächsten Element weitergemacht \( i := i + 1 \)
 
     \item wenn \( x_i \) nicht Null ist, wird das Resultat aktualisiert
     \[
@@ -125,7 +125,7 @@ Viele der $x_i$ sind jedoch Null und daher ist es viel sinnvoller, die gewünsch
   \end{itemize}
 \end{enumerate}
 
-Somit kann \( \mathbf{r} = \mathbf{w} \mathbf{x} \) iterativ behandelt werden. Da \( x_i \) nur in wenigen Fällen nicht Null ist, wird nur ein kurze Schleife ausgeführt. Da es sich bei \( x_i \) um ein Inputbit handelt, kann es nur entweder Null oder Eins sein, und somit kann
+Somit kann \( \mathbf{r} = \mathbf{w} \mathbf{x} \) iterativ behandelt werden. Da \( x_i \) nur in wenigen Fällen nicht Null ist, wird nur eine kurze Schleife ausgeführt. Da es sich bei \( x_i \) um ein Inputbit handelt, kann es nur entweder Null oder Eins sein, und somit kann
 
 \[
 x_i 
@@ -142,9 +142,9 @@ w^{255}_i
 \end{bmatrix}
 \]
 
-Somit kann der Vektor $\mathbf{r}$ berrechnet werden, welcher eine Spalte und 255 Zeilen hat.
-Wird nun ein Zug aussgeführt, welcher kein Königszug ist, dann gibt es nur ein Inputbit (Beispielsweise 3), das sich von Eins auf Null für die Position ändert, 
-an der die Figur stand und ein Inputbit (Beispielsweise 7), das sich von Null auf Eins ändert, wo die Figur platziert wird. Um die neuen Werte $\mathbf{r'}$ zu erhalten, muss der Akkumulator die folgende Berrechnung ausführen~\cite{klein_neural_2022}:
+Somit kann der Vektor $\mathbf{r}$ berechnet werden, welcher eine Spalte und 255 Zeilen hat.
+Wird nun ein Zug ausgeführt, welcher kein Königszug ist, dann gibt es nur ein Input (beispielsweise i = 3), das sich von Eins auf Null für die Position ändert, 
+an der die Figur stand und ein Input (beispielsweise i = 7), das sich von Null auf Eins ändert, wo die Figur platziert wird. Um die neuen Werte $\mathbf{r'}$ zu erhalten, muss der Akkumulator die folgende Berechnung ausführen~\cite{klein_neural_2022}:
 
 \begin{equation}
     \mathbf{r'} = \mathbf{r} - 
@@ -162,8 +162,8 @@ an der die Figur stand und ein Inputbit (Beispielsweise 7), das sich von Null au
 	\label{Eq:Acc}
 \end{equation}
 
-Diese Berrechnung ist viel effizienter als die anfängliche Matrizenmultiplikation.
-Um NNUE in Schachengines noch effizienter zu gestalten werden die Werte quantisiert und auf CPU-Operationen optimiert.
+Diese Berechnung ist viel effizienter als die anfängliche Matrizenmultiplikation.
+Um NNUE in Schachengines noch effizienter zu gestalten, werden die Werte quantisiert und auf CPU-Operationen optimiert.
 Dies ist jedoch ausserhalb des Umfangs dieses Berichts~\cite{noauthor_nnue-pytorchdocsnnuemd_nodate}.
 
 % ******************************************************************************************************************************
@@ -172,16 +172,16 @@ Dies ist jedoch ausserhalb des Umfangs dieses Berichts~\cite{noauthor_nnue-pytor
 \subsection{Architektur}
 \label{Subsec:Architektur}
 
-In einer simplen NNUE-Architektur (siehe Abbildung \ref{fig:NNUE-Architektur}) wird der Input beider Spieler in seperaten Tensoren dem Netzwerk übergeben.
-Dann werden in einem ersten Schritt geteilte Gewichtungen verwendet um die Spielerpositonen zu analysieren, bevor diese zusammengeführt werden.
-Am Schluss wird der Output normalerweise auf einen Centipawn-Skalierung (0=Verloren, 0.5=Unentschieden, 1=Gewonnen) oder ähnliche Bewertung gemappt~\cite{noauthor_nnue-pytorchdocsnnuemd_nodate}.
+In einer simplen NNUE-Architektur (siehe Abbildung \ref{fig:NNUE-Architektur}) wird der Input beider Spieler in separaten Tensoren dem Netzwerk übergeben.
+Dann werden in einem ersten Schritt geteilte Gewichtungen verwendet, um die Spielerpositionen zu analysieren, bevor diese zusammengeführt werden.
+Am Schluss wird der Output normalerweise auf eine Centipawn-Skalierung (0=Verloren, 0.5=Unentschieden, 1=Gewonnen) oder ähnliche Bewertung gemappt~\cite{noauthor_nnue-pytorchdocsnnuemd_nodate}.
 
 \clearpage
 \begin{figure}[htb!]
 	\centering
-	\caption[NNUE-Architektur]{NNUE-Architektur}
-	\vspace{2mm}
 	\includegraphics[width=98mm]{images/model.png}
+	\vspace{2mm}
+	\caption[NNUE-Architektur]{NNUE-Architektur}
 	\label{fig:NNUE-Architektur}
 \end{figure}
 
@@ -192,16 +192,16 @@ Am Schluss wird der Output normalerweise auf einen Centipawn-Skalierung (0=Verlo
 \label{Subsec:Suchalgorithmus}
 
 Um den besten Schachzug mit der NNUE-Architektur vorherzusagen, werden mehrere Schachzüge in der Zukunft analysiert.
-Dadurch wird nicht der nächst beste Schazug gewählt, sondern die allgemeine Schachposition verbessert.
-Mit einem Suchalgorithmus werden diese Zukünftigen Schachpositionen analysiert.
+Dadurch wird nicht der nächstbeste Schachzug gewählt, sondern die allgemeine Schachposition verbessert.
+Mit einem Suchalgorithmus werden diese zukünftigen Schachpositionen analysiert.
 Dabei sind im Schach die Suchalgorithmen MCTS (Monte Carlo Tree Search) und Alpha-Beta-Suche am weitesten verbreitet.
 Mit MCTS wird ein Suchbaum erstellt, welcher mit einer Heuristik den Baum durchsucht.
-Wobei Alpha-Beta-Suche einen kompletten Suchbaum erstellt, welcher durch die Tiefe limitiert wird.
-Wenn eine Schachengine effizienter Positionen evaluieren kann, wird meist auf die Alpha-Beta-Suche bevorzugt (siehe Tabelle \ref{Tab:Schachengine-Geschwindikeiten}) ~\cite{klein_neural_2022}.
+Und bei der Alpha-Beta-Suche wird ein kompletter Suchbaum erstellt, welcher durch die Tiefe limitiert ist.
+Wenn eine Schachengine effizienter Positionen evaluieren kann, wird meist die Alpha-Beta-Suche bevorzugt (siehe Tabelle \ref{Tab:Schachengine-Geschwindikeiten}) ~\cite{klein_neural_2022}.
 
 \begin{table}[htb!]
 	\centering
-	\caption[Schachengine-Geschwindikeiten~\cite{klein_neural_2022}]{Schachengine-Geschwindikeiten~\cite{klein_neural_2022}}
+	\caption[Schachengine-Geschwindigkeiten~\cite{klein_neural_2022}]{Schachengine-Geschwindigkeiten~\cite{klein_neural_2022}}
     \begin{tabular}{ l l l}
     Schachengine & Positionen pro Sekunde & Suchalgorithmus \\ \hline
     DeepBlue~\cite{campbell_deep_2002}    & 200'000'000      & Alpha-Beta-Suche \\
@@ -218,8 +218,8 @@ Wenn bei der Suche festgestellt wird, dass ein Zug zu einem schlechteren Ergebni
 
 \begin{figure}[htb!]
 	\centering
-	\caption[Alpha-Beta-Suche~\cite{crafter_alpha_2018}]{Alpha-Beta-Suche~\cite{crafter_alpha_2018}}
-	\vspace{2mm}
 	\includegraphics[width=12cm]{images/AB_pruning.png}
+	\vspace{2mm}
+	\caption[Alpha-Beta-Suche~\cite{crafter_alpha_2018}]{Alpha-Beta-Suche~\cite{crafter_alpha_2018}}
 	\label{fig:Alpha-Beta-Suche}
 \end{figure}
