@@ -24,6 +24,8 @@ Stockfish (main.nnue) or Keras (main.keras) models can be placed in 00_src\model
 
 On Windows the 00_src\play_cli_chess.bat can be exetuted to play against the engine.
 
+![Alt Text](01_documentation/documentation/images/cli.png)
+
 ## Example
 
 Match from own Keras (white) implementation against retrained Stockfish (black):
