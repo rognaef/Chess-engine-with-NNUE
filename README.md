@@ -1,4 +1,4 @@
-# EVA Deep Reinforcement Learning
+# Chess engine with NNUE
 
 ## Introduction
 This project aims to develop a chess-playing bot. The bot will leverage modern RL techniques to enhance efficiency and strategic play while focusing on computational efficiency and performance. The recent closed kaggle competition, the FIDE-Google Efficiency Chess AI Challenge, highlighted the importance of creating strong yet computationally efficient chess engines.
